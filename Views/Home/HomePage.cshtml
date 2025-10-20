@@ -1,0 +1,182 @@
+﻿@model List<TopSpeedWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container">
+    <h2>Products</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="no-data-found">
+            <div class="empty-state">
+                <i class="fas fa-box-open fa-3x"></i>
+                <h3>No Products Found</h3>
+                <p>There are no products available at the moment.</p>
+                <button class="btn btn-primary">Refresh</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var product in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card" onclick="location.href='@Url.Action("ProductDetails", new { id = product.Id })'" style="cursor: pointer;">
+                        <img src="@product.Thumbnail" class="card-img-top" alt="@product.Title">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Title</h5>
+                            <p class="card-text text-muted">@product.Brand</p>
+                            <p class="card-text description">@(product.Description.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+
+                            <div class="product-price mb-2">
+                                @if (product.DiscountPercentage > 0)
+                                {
+                                    var originalPrice = product.Price / (1 - product.DiscountPercentage / 100);
+                                    <span class="current-price">$@product.Price.ToString("0.00")</span>
+                                    <span class="original-price">$@originalPrice.ToString("0.00")</span>
+                                    <span class="discount-badge">@product.DiscountPercentage.ToString("0")% OFF</span>
+                                }
+                                else
+                                {
+                                    <span class="current-price">$@product.Price.ToString("0.00")</span>
+                                }
+                            </div>
+
+                            <div class="product-info">
+                                <div class="rating mb-2">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="fas fa-star @(i <= product.Rating ? "text-warning" : "text-muted")"></i>
+                                    }
+                                    <small class="text-muted">(@product.Rating.ToString("0.0"))</small>
+                                </div>
+
+                                <div class="product-shipping mb-2">
+                                    @if (product.Stock > 10)
+                                    {
+                                        <span class="in-stock">✅ In Stock</span>
+                                    }
+                                    else if (product.Stock > 0)
+                                    {
+                                        <span class="low-stock">⚠️ Only @product.Stock left</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="out-of-stock">❌ Out of Stock</span>
+                                    }
+                                </div>
+
+                                <span class="badge bg-primary">@product.Category</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .no-data-found {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        text-align: center;
+    }
+
+    .empty-state {
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+
+        .empty-state p {
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+    .product-card {
+        height: 100%;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #e0e0e0;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+    .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .product-price {
+        font-weight: bold;
+    }
+
+    .current-price {
+        font-size: 1.25rem;
+        color: #28a745;
+        margin-right: 8px;
+    }
+
+    .original-price {
+        font-size: 1rem;
+        color: #6c757d;
+        text-decoration: line-through;
+        margin-right: 8px;
+    }
+
+    .discount-badge {
+        background-color: #dc3545;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .description {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+
+    .in-stock {
+        color: #28a745;
+        font-weight: 500;
+    }
+
+    .low-stock {
+        color: #ffc107;
+        font-weight: 500;
+    }
+
+    .out-of-stock {
+        color: #dc3545;
+        font-weight: 500;
+    }
+
+    .rating {
+        font-size: 0.9rem;
+    }
+</style>

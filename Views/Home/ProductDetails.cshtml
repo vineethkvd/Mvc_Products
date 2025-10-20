@@ -1,0 +1,216 @@
+﻿@model TopSpeedWeb.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <!-- Product Images -->
+            <div class="col-md-6">
+                <div class="product-images">
+                    <div class="main-image mb-3">
+                        <img src="@Model.Thumbnail" class="img-fluid rounded" alt="@Model.Title" id="mainImage">
+                    </div>
+                    @if (Model.Images != null && Model.Images.Any())
+                    {
+                        <div class="image-thumbnails">
+                            <div class="row">
+                                @foreach (var image in Model.Images.Take(4))
+                                {
+                                    <div class="col-3">
+                                        <img src="@image" class="img-thumbnail thumbnail" alt="Thumbnail"
+                                             onclick="document.getElementById('mainImage').src = this.src">
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-md-6">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="@Url.Action("HomePage")">Home</a></li>
+                        <li class="breadcrumb-item"><a href="#">@Model.Category</a></li>
+                        <li class="breadcrumb-item active">@Model.Title</li>
+                    </ol>
+                </nav>
+
+                <h1 class="product-title">@Model.Title</h1>
+                <p class="text-muted">by @Model.Brand</p>
+
+                <div class="rating mb-3">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="fas fa-star @(i <= Model.Rating ? "text-warning" : "text-muted")"></i>
+                    }
+                    <span class="ms-2">@Model.Rating.ToString("0.0")/5.0</span>
+                </div>
+
+                <div class="price-section mb-3">
+                    @if (Model.DiscountPercentage > 0)
+                    {
+                        var originalPrice = Model.Price / (1 - Model.DiscountPercentage / 100);
+                        <div class="d-flex align-items-center">
+                            <h2 class="current-price me-3">$@Model.Price.ToString("0.00")</h2>
+                            <span class="original-price me-3">$@originalPrice.ToString("0.00")</span>
+                            <span class="discount-badge">Save @Model.DiscountPercentage.ToString("0")%</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <h2 class="current-price">$@Model.Price.ToString("0.00")</h2>
+                    }
+                </div>
+
+                <div class="stock-info mb-3">
+                    @if (Model.Stock > 10)
+                    {
+                        <span class="badge bg-success">In Stock</span>
+                    }
+                    else if (Model.Stock > 0)
+                    {
+                        <span class="badge bg-warning">Only @Model.Stock left</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Out of Stock</span>
+                    }
+                </div>
+
+                <div class="product-description mb-4">
+                    <p>@Model.Description</p>
+                </div>
+
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary btn-lg me-2">Add to Cart</button>
+                    <button class="btn btn-outline-secondary btn-lg">Buy Now</button>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="additional-info mt-4">
+                    <div class="accordion" id="productAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#shippingInfo">
+                                    Shipping & Returns
+                                </button>
+                            </h2>
+                            <div id="shippingInfo" class="accordion-collapse collapse show">
+                                <div class="accordion-body">
+                                    <p><strong>Shipping:</strong> @Model.ShippingInformation</p>
+                                    <p><strong>Returns:</strong> @Model.ReturnPolicy</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#warrantyInfo">
+                                    Warranty
+                                </button>
+                            </h2>
+                            <div id="warrantyInfo" class="accordion-collapse collapse">
+                                <div class="accordion-body">
+                                    <p>@Model.WarrantyInformation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        @if (Model.Reviews != null && Model.Reviews.Any())
+        {
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3>Customer Reviews</h3>
+                    <div class="reviews-section">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <div class="review-item border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>@review.ReviewerName</strong>
+                                        <div class="rating">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star @(i <= review.Rating ? "text-warning" : "text-muted")"></i>
+                                            }
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">@review.Date</small>
+                                </div>
+                                <p class="mt-2 mb-0">@review.Comment</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .product-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .current-price {
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .original-price {
+        color: #6c757d;
+        text-decoration: line-through;
+        font-size: 1.2rem;
+    }
+
+    .discount-badge {
+        background-color: #dc3545;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    .thumbnail {
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+        .thumbnail:hover {
+            transform: scale(1.05);
+        }
+
+    .main-image img {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+    }
+
+    .action-buttons .btn {
+        min-width: 150px;
+    }
+
+    .rating {
+        color: #ffc107;
+    }
+</style>
